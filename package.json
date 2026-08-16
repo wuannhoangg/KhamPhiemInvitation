@@ -1,0 +1,8 @@
+{
+  "name": "dating-invitation-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/generate-config.mjs"
+  }
+}

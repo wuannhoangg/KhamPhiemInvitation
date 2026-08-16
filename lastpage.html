@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Lastpage</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061426;color:#eef7ff;font-family:"Courier New",monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const mouse = {x:-9999,y:-9999,active:false};
+
+  let W=0,H=0,DPR=1,lastTime=0;
+  let stars=[], clouds=[], fogBanks=[], ridges=[], particles=[], targets=[], moonMarks=[], moonCraters=[], fireflySprite=null;
+  let textBounds={x:0,y:0,w:0,h:0,cx:0,cy:0};
+  let returnIntent=1;
+  let pointerWasInside=false;
+  let lastBurstAt=-999;
+
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const smoothstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+
+  function resize(){
+    DPR=Math.min(devicePixelRatio||1,2);
+    W=innerWidth; H=innerHeight;
+    canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    buildScene(); buildFireflySprite(); buildTargets(); initParticles();
+  }
+
+  function buildFireflySprite(){
+    const cssSize=18, scale=2;
+    const s=document.createElement('canvas');
+    s.width=cssSize*scale; s.height=cssSize*scale;
+    const sx=s.getContext('2d');
+    sx.scale(scale,scale);
+    const cx=cssSize/2, cy=cssSize/2, r=6.3;
+    const glow=sx.createRadialGradient(cx,cy,0,cx,cy,r);
+    glow.addColorStop(0,'rgba(248,252,255,1)');
+    glow.addColorStop(.14,'rgba(184,224,255,.88)');
+    glow.addColorStop(.34,'rgba(96,170,255,.18)');
+    glow.addColorStop(1,'rgba(62,122,255,0)');
+    sx.fillStyle=glow;
+    sx.beginPath();sx.arc(cx,cy,r,0,Math.PI*2);sx.fill();
+    fireflySprite=s;
+  }
+
+  function buildScene(){
+    stars=Array.from({length:clamp(Math.floor(W*H/8500),80,180)},()=>({
+      x:Math.random()*W,y:Math.random()*H*.49,r:.4+Math.random()*1.25,
+      phase:Math.random()*6.28,speed:.45+Math.random()*1.15
+    }));
+
+    clouds=Array.from({length:5},(_,i)=>({
+      baseX:W*(i*.25)-W*.2, y:H*(.12+Math.random()*.25),
+      rx:W*(.13+Math.random()*.10), ry:H*(.018+Math.random()*.018),
+      speed:4+Math.random()*6, phase:Math.random()*6.28, alpha:.012+Math.random()*.018
+    }));
+
+    fogBanks=Array.from({length:5},(_,i)=>({
+      x:W*(.08+i*.21),y:H*(.48+Math.random()*.13),
+      rx:W*(.15+Math.random()*.1),ry:H*(.025+Math.random()*.028),
+      phase:Math.random()*6.28,alpha:.025+Math.random()*.025
+    }));
+
+    // Stable-looking lunar surface detail generated once per resize.
+    moonMarks=[];
+    for(let i=0;i<22;i++){
+      const a=Math.random()*Math.PI*2;
+      const rr=Math.sqrt(Math.random())*.72;
+      moonMarks.push({
+        x:Math.cos(a)*rr,
+        y:Math.sin(a)*rr,
+        r:.07+Math.random()*.19,
+        alpha:.018+Math.random()*.035
+      });
+    }
+    moonCraters=[];
+    for(let i=0;i<10;i++){
+      const a=Math.random()*Math.PI*2;
+      const rr=Math.sqrt(Math.random())*.68;
+      moonCraters.push({
+        x:Math.cos(a)*rr,
+        y:Math.sin(a)*rr,
+        r:.025+Math.random()*.055,
+        alpha:.025+Math.random()*.035
+      });
+    }
+
+    ridges=[
+      makeRidge(H*.55,15,.0052,.34,26,'#17314c','#10283f'),
+      makeRidge(H*.65,24,.0041,.57,24,'#10243c','#0b1c31'),
+      makeRidge(H*.76,31,.0033,.82,22,'#0b1a2d','#071423'),
+      makeRidge(H*.87,17,.0028,1.00,24,'#071321','#050d18')
+    ];
+  }
+
+  function makeRidge(baseY,amp,freq,depth,spacing,fill,treeColor){
+    const trees=[];
+    for(let x=-30;x<W+30;x+=spacing+Math.random()*11){
+      trees.push({x,size:(15+Math.random()*25)*(0.55+depth*.55),phase:Math.random()*6.28,lean:(Math.random()-.5)*.025});
+    }
+    return {baseY,amp,freq,depth,fill,treeColor,trees,phase:Math.random()*6.28};
+  }
+
+  function ridgeY(r,x){
+    return r.baseY + Math.sin(x*r.freq+r.phase)*r.amp + Math.sin(x*r.freq*2.2+1.7)*r.amp*.38;
+  }
+
+  function buildTargets(){
+    const off=document.createElement('canvas');
+    const ox=off.getContext('2d',{willReadFrequently:true});
+    off.width=Math.max(1100,Math.floor(W*1.4)); off.height=Math.max(340,Math.floor(H*.34));
+    let fontSize=Math.max(92,Math.min(220,Math.floor(W*.175)));
+    ox.fillStyle='#fff';
+    ox.textAlign='center';
+    ox.textBaseline='middle';
+    ox.font=`900 ${fontSize}px Arial, sans-serif`;
+
+    // Keep the word as large as possible without clipping on narrow screens.
+    const label='KAMSAMITA';
+    let metric=ox.measureText(label);
+    const maxTextWidth=Math.min(W*.90, off.width*.88);
+    if(metric.width>maxTextWidth){
+      fontSize*=maxTextWidth/metric.width;
+      ox.font=`900 ${fontSize}px Arial, sans-serif`;
+      metric=ox.measureText(label);
+    }
+
+    ox.fillText(label,off.width/2,off.height/2);
+    textBounds={w:metric.width,h:fontSize*1.02,cx:W/2,cy:H*.56};
+    textBounds.x=textBounds.cx-textBounds.w/2; textBounds.y=textBounds.cy-textBounds.h/2;
+    const data=ox.getImageData(0,0,off.width,off.height).data;
+    const pts=[], step=2;
+    for(let y=0;y<off.height;y+=step) for(let x=0;x<off.width;x+=step){
+      if(data[(y*off.width+x)*4+3]>100) pts.push({x:W/2+(x-off.width/2),y:H*.56+(y-off.height/2)});
+    }
+    const count=clamp(Math.floor(W*H/1000),800,1500);
+    targets=[];
+    for(let i=0;i<count;i++) targets.push(pts[Math.floor(i*pts.length/count)]);
+  }
+
+  function initParticles(){
+    particles=targets.map(p=>({
+      homeX:p.x,homeY:p.y,x:p.x+(Math.random()-.5)*2.4,y:p.y+(Math.random()-.5)*2.4,
+      vx:0,vy:0,size:1.28,phase:Math.random()*6.28
+    }));
+    returnIntent=1;
+  }
+
+  function windAt(x,t,depth){
+    const slow=Math.sin(t*.38+x*.0042)*.58;
+    const gust=Math.sin(t*.91+x*.0026+1.8)*.25;
+    const rustle=Math.sin(t*2.4+x*.012)*.09;
+    return (slow+gust+rustle)*(1.0+depth*.8);
+  }
+
+  function drawMoon(t){
+    const mx=W*.77,my=H*.17,r=Math.min(W,H)*.052;
+
+    // Atmospheric diffusion: broad, faint and slightly elliptical instead of a hard halo.
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.translate(mx,my);
+    ctx.scale(1.38,.82);
+    const atmosphere=ctx.createRadialGradient(0,0,r*.62,0,0,r*5.4);
+    atmosphere.addColorStop(0,'rgba(255,248,234,.105)');
+    atmosphere.addColorStop(.18,'rgba(224,235,250,.075)');
+    atmosphere.addColorStop(.48,'rgba(148,185,229,.025)');
+    atmosphere.addColorStop(1,'rgba(116,163,220,0)');
+    ctx.fillStyle=atmosphere;
+    ctx.beginPath();ctx.arc(0,0,r*5.4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // A restrained near-moon corona. It breathes almost imperceptibly with the moving air.
+    const breathe=1+.012*Math.sin(t*.42);
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    const corona=ctx.createRadialGradient(mx,my,r*.82,mx,my,r*2.15*breathe);
+    corona.addColorStop(0,'rgba(255,252,244,.16)');
+    corona.addColorStop(.18,'rgba(240,245,250,.09)');
+    corona.addColorStop(.55,'rgba(180,208,240,.025)');
+    corona.addColorStop(1,'rgba(160,195,235,0)');
+    ctx.fillStyle=corona;ctx.beginPath();ctx.arc(mx,my,r*2.15*breathe,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // Moon disc with soft limb darkening and a subtle warm center.
+    ctx.save();
+    ctx.shadowColor='rgba(216,232,248,.30)';
+    ctx.shadowBlur=r*.58;
+    ctx.beginPath();ctx.arc(mx,my,r,0,Math.PI*2);ctx.clip();
+    const disc=ctx.createRadialGradient(mx-r*.17,my-r*.21,r*.04,mx,my,r*1.08);
+    disc.addColorStop(0,'#fffaf0');
+    disc.addColorStop(.56,'#f7f5ed');
+    disc.addColorStop(.84,'#eceff0');
+    disc.addColorStop(1,'#cfd7dd');
+    ctx.fillStyle=disc;ctx.fillRect(mx-r*1.2,my-r*1.2,r*2.4,r*2.4);
+
+    // Very soft maria. Low contrast keeps the moon luminous instead of looking dirty.
+    for(const m of moonMarks){
+      const x=mx+m.x*r,y=my+m.y*r,rr=m.r*r;
+      const mg=ctx.createRadialGradient(x,y,0,x,y,rr);
+      mg.addColorStop(0,`rgba(91,108,121,${m.alpha})`);
+      mg.addColorStop(.58,`rgba(112,126,138,${m.alpha*.55})`);
+      mg.addColorStop(1,'rgba(112,126,138,0)');
+      ctx.fillStyle=mg;ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fill();
+    }
+
+    // Tiny crater rims: mostly highlights, barely visible at normal size.
+    for(const cr of moonCraters){
+      const x=mx+cr.x*r,y=my+cr.y*r,rr=cr.r*r;
+      ctx.strokeStyle=`rgba(255,255,250,${cr.alpha})`;
+      ctx.lineWidth=Math.max(.35,r*.008);
+      ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle=`rgba(99,113,125,${cr.alpha*.55})`;
+      ctx.beginPath();ctx.arc(x+rr*.10,y+rr*.12,rr*.88,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.restore();
+
+    // Feathered rim—not a bright outline, just atmospheric scattering at the edge.
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    const rim=ctx.createRadialGradient(mx,my,r*.91,mx,my,r*1.18);
+    rim.addColorStop(0,'rgba(255,255,250,0)');
+    rim.addColorStop(.45,'rgba(244,249,255,.075)');
+    rim.addColorStop(1,'rgba(206,226,248,0)');
+    ctx.fillStyle=rim;ctx.beginPath();ctx.arc(mx,my,r*1.18,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    // Moonlight only lifts nearby haze/ridge atmosphere; no visible light cone.
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    ctx.translate(mx,H*.44);
+    ctx.scale(.82,1.35);
+    const spill=ctx.createRadialGradient(0,0,0,0,0,Math.max(W,H)*.28);
+    spill.addColorStop(0,'rgba(178,208,241,.030)');
+    spill.addColorStop(.46,'rgba(121,170,226,.013)');
+    spill.addColorStop(1,'rgba(121,170,226,0)');
+    ctx.fillStyle=spill;ctx.beginPath();ctx.arc(0,0,Math.max(W,H)*.28,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPine(x,baseY,size,phase,depth,t,color){
+    const wind=windAt(x,t,depth);
+    const trunkLean=wind*size*.028;
+    ctx.save(); ctx.translate(x,baseY); ctx.rotate(trunkLean/size);
+    ctx.strokeStyle=color; ctx.lineWidth=Math.max(.6,size*.035); ctx.globalAlpha=.9;
+    ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(trunkLean*.14,-size);ctx.stroke();
+    ctx.fillStyle=color;
+    const tiers=5;
+    for(let i=0;i<tiers;i++){
+      const y=-size*(.19+i*.16);
+      const local=Math.sin(t*(1.5+i*.13)+phase+i)*size*.012 + wind*size*(.018+i*.003);
+      const width=size*(.34-i*.035);
+      const height=size*.25;
+      ctx.beginPath();
+      ctx.moveTo(local,y-height*.8);
+      ctx.quadraticCurveTo(local-width*.42,y-height*.1,local-width,y+height*.45);
+      ctx.quadraticCurveTo(local-width*.35,y+height*.18,local,y+height*.04);
+      ctx.quadraticCurveTo(local+width*.35,y+height*.18,local+width,y+height*.45);
+      ctx.quadraticCurveTo(local+width*.42,y-height*.1,local,y-height*.8);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBackground(t){
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,'#07182f'); sky.addColorStop(.34,'#12335d'); sky.addColorStop(.65,'#102b50'); sky.addColorStop(1,'#06111f');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+    for(const s of stars){
+      const a=.12+.42*(.5+.5*Math.sin(t*s.speed+s.phase));
+      ctx.fillStyle=`rgba(218,234,255,${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    }
+
+    // slow high cloud wisps
+    ctx.save(); ctx.globalCompositeOperation='screen';
+    for(const c of clouds){
+      const x=((c.baseX+t*c.speed)%(W+c.rx*2))-c.rx;
+      const gy=ctx.createRadialGradient(x,c.y,0,x,c.y,c.rx);
+      gy.addColorStop(0,`rgba(178,208,245,${c.alpha})`); gy.addColorStop(1,'rgba(178,208,245,0)');
+      ctx.fillStyle=gy;ctx.beginPath();ctx.ellipse(x,c.y,c.rx,c.ry,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+
+    drawMoon(t);
+
+    // mountain + forest layers
+    ridges.forEach(r=>{
+      ctx.fillStyle=r.fill;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,ridgeY(r,0));
+      for(let x=0;x<=W;x+=8) ctx.lineTo(x,ridgeY(r,x));
+      ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+      for(const tr of r.trees) drawPine(tr.x,ridgeY(r,tr.x),tr.size,tr.phase,r.depth,t,r.treeColor);
+
+      // subtle moon rim along ridge tops
+      const mx=W*.77;
+      ctx.strokeStyle='rgba(140,190,245,.025)';ctx.lineWidth=1;ctx.beginPath();
+      for(let x=0;x<=W;x+=12){
+        const fade=Math.exp(-Math.pow((x-mx)/(W*.32),2));
+        const y=ridgeY(r,x)-1;
+        if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        ctx.globalAlpha=.25+.75*fade;
+      }
+      ctx.stroke();ctx.globalAlpha=1;
+    });
+
+    // drifting valley fog
+    ctx.save();ctx.globalCompositeOperation='screen';
+    for(const f of fogBanks){
+      const dx=Math.sin(t*.10+f.phase)*26,dy=Math.cos(t*.08+f.phase)*3;
+      const grad=ctx.createRadialGradient(f.x+dx,f.y+dy,0,f.x+dx,f.y+dy,f.rx);
+      grad.addColorStop(0,`rgba(175,210,250,${f.alpha})`);grad.addColorStop(.55,`rgba(145,190,240,${f.alpha*.45})`);grad.addColorStop(1,'rgba(145,190,240,0)');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(f.x+dx,f.y+dy,f.rx,f.ry,0,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+
+    const vig=ctx.createRadialGradient(W/2,H*.43,Math.min(W,H)*.24,W/2,H*.5,Math.max(W,H)*.72);
+    vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,5,13,.58)');ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+  }
+
+  function swarmRmsSpeed(){
+    if(!particles.length) return 0;
+    let sum=0; for(const p of particles) sum+=p.vx*p.vx+p.vy*p.vy;
+    return Math.sqrt(sum/particles.length);
+  }
+
+  function triggerBurst(t){
+    lastBurstAt=t; returnIntent=0;
+    for(const p of particles){
+      const angle=Math.atan2(p.y-textBounds.cy,p.x-textBounds.cx)+(Math.random()-.5)*1.9;
+      const speed=3.0+Math.random()*5.7;
+      p.vx+=Math.cos(angle)*speed+(Math.random()-.5)*1.4;
+      p.vy+=Math.sin(angle)*speed+(Math.random()-.5)*1.4;
+    }
+  }
+
+  function updateParticles(t,dt){
+    const frame=clamp(dt*60,.25,2.4);
+    const rms=swarmRmsSpeed();
+    let disturbed=false;
+
+    const inside=mouse.active && mouse.x>textBounds.x-16 && mouse.x<textBounds.x+textBounds.w+16 && mouse.y>textBounds.y-16 && mouse.y<textBounds.y+textBounds.h+16;
+    const settledEnough=returnIntent>.76 && rms<.48;
+    if(inside && !pointerWasInside && settledEnough && t-lastBurstAt>.8) triggerBurst(t);
+    pointerWasInside=inside;
+
+    // Local cursor repulsion is ALWAYS available.
+    for(const p of particles){
+      const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);
+      const radius=returnIntent>.7?90:76;
+      if(mouse.active && d<radius){
+        const f=1-d/radius;
+        const strength=returnIntent>.7?.64:.22;
+        p.vx+=(dx/(d||1))*f*strength*frame;
+        p.vy+=(dy/(d||1))*f*strength*frame;
+        disturbed=true;
+      }
+    }
+
+    // Recovery is based on remaining motion, not elapsed time.
+    // As kinetic energy fades, returnIntent only creeps upward.
+    const calm=smoothstep(.72,.10,rms);
+    if(disturbed){
+      returnIntent=Math.max(0,returnIntent-dt*.7);
+    }else{
+      const targetIntent=calm;
+      const response=1-Math.exp(-dt*.18); // deliberately slow recovery of intent
+      returnIntent += (targetIntent-returnIntent)*response;
+    }
+    returnIntent=clamp(returnIntent,0,1);
+
+    for(const p of particles){
+      // Home positions breathe, so the final word never freezes rigidly.
+      const homeX =
+        p.homeX
+        + Math.sin(t * .95 + p.phase) * 0.65
+        + Math.sin(t * .37 + p.phase * 1.4) * 0.18;
+
+      const homeY =
+        p.homeY
+        + Math.cos(t * .82 + p.phase * .8) * 0.45
+        + Math.sin(t * .43 + p.phase) * 0.16;
+
+      // Soft return. It remains weak even at full intent so regrouping is organic.
+      const spring=(.0016+.0038*returnIntent)*returnIntent;
+      p.vx+=(homeX-p.x)*spring*frame;
+      p.vy+=(homeY-p.y)*spring*frame;
+
+      // Free-flight drift / flutter.
+      p.vx += Math.sin(t * 1.45 + p.phase) * .00028 * frame;
+      p.vy += Math.cos(t * 1.23 + p.phase * .83) * .00028 * frame;
+
+      const damping=Math.pow(.986,frame);
+      p.vx*=damping;p.vy*=damping;p.x+=p.vx*frame;p.y+=p.vy*frame;
+
+      // Soft walls: start nudging particles before the edge, then bounce gently on contact.
+      const wall=18, zone=56, wallPush=.020*frame;
+      if(p.x < wall+zone) p.vx += ((wall+zone-p.x)/zone)*wallPush;
+      if(p.x > W-wall-zone) p.vx -= ((p.x-(W-wall-zone))/zone)*wallPush;
+      if(p.y < wall+zone) p.vy += ((wall+zone-p.y)/zone)*wallPush;
+      if(p.y > H-wall-zone) p.vy -= ((p.y-(H-wall-zone))/zone)*wallPush;
+
+      const restitution=.42, tangent=.965;
+      if(p.x<wall){ p.x=wall; if(p.vx<0) p.vx=-p.vx*restitution; p.vy*=tangent; }
+      if(p.x>W-wall){ p.x=W-wall; if(p.vx>0) p.vx=-p.vx*restitution; p.vy*=tangent; }
+      if(p.y<wall){ p.y=wall; if(p.vy<0) p.vy=-p.vy*restitution; p.vx*=tangent; }
+      if(p.y>H-wall){ p.y=H-wall; if(p.vy>0) p.vy=-p.vy*restitution; p.vx*=tangent; }
+
+      // Uniform luminance. Reuse one pre-rendered sprite so dense text stays performant.
+      if(fireflySprite) ctx.drawImage(fireflySprite,p.x-9,p.y-9,18,18);
+    }
+  }
+
+  function tick(ms){
+    const t=ms/1000;
+    const dt=lastTime?clamp((ms-lastTime)/1000,0,.05):1/60;
+    lastTime=ms;
+    ctx.clearRect(0,0,W,H);
+    drawBackground(t);
+    updateParticles(t,dt);
+    requestAnimationFrame(tick);
+  }
+
+  addEventListener('resize',resize);
+  canvas.addEventListener('pointermove',e=>{
+    const r=canvas.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.active=true;
+  });
+  canvas.addEventListener('pointerleave',()=>{mouse.x=-9999;mouse.y=-9999;mouse.active=false;pointerWasInside=false});
+
+  resize();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

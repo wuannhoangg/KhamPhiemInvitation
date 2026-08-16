@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a2457" />
+    <title>Gửi vé mời</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <script src="js/env.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+    <script src="js/email.js" defer></script>
+  </head>
+  <body>
+    <main class="simple-page">
+      <section class="simple-shell">
+        <header class="simple-header">
+          <div class="page-icon" aria-hidden="true">📮</div>
+          <h1 class="simple-title">Bước cuối cùng rồi!</h1>
+          <p class="simple-subtitle">Nhập email của Mai để K gửi thư nhé!</p>
+        </header>
+
+        <div class="glass-card">
+          <form class="form-group" id="emailForm">
+            <input
+              class="input-control"
+              type="email"
+              id="emailReceiver"
+              placeholder="email-cua-Mai@gmail.com"
+              autocomplete="email"
+              required
+            />
+            <button class="button" type="submit">Hoàn tất</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

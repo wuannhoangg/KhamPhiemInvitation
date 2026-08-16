@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a2457" />
+    <title>Dessert</title>
+    <link rel="stylesheet" href="css/selection.css" />
+    <script src="js/selection.js" defer></script>
+  </head>
+  <body class="selection-theme--dessert">
+    <main class="selection-page">
+      <header class="selection-header">
+        <div class="page-icon" aria-hidden="true">🍦</div>
+        <h1 id="dessertquestion" class="selection-title">Bạn muốn ăn món tráng miệng nào?</h1>
+      </header>
+
+      <form
+        class="selection-form"
+        data-storage-key="dessert"
+        data-next-page="activities.html"
+        data-required="true"
+        data-required-message="Chọn một món tráng miệng hoặc nhập món khác."
+      >
+        <div class="selection-grid">
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Trà sữa" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/boba.jpeg" alt="Trà sữa" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🧋</span> Trà sữa</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Bánh quy" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/churro.jpeg" alt="Bánh quy" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🍪</span> Bánh quy</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Chè" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/che.jpeg" alt="Chè" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🍧</span> Chè</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Mochi" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/mochi.jpeg" alt="Mochi" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🍡</span> Mochi</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Bánh ngọt" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/randombun.jpeg" alt="Bánh ngọt" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🧁</span> Bánh ngọt</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Kem" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/taiyaki.jpeg" alt="Kem" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🍦</span> Kem</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="dessert" value="Trái cây tô" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="food/traicayto.jpg" alt="Trái cây tô" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🍓</span> Trái cây tô</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="selection-extras">
+          <section class="suggestion-card" aria-labelledby="dessert-suggestion-title">
+            <div class="suggestion-art" aria-hidden="true">🤔</div>
+            <div class="suggestion-content">
+              <h2 id="dessert-suggestion-title" class="suggestion-title">Mai gợi ý</h2>
+              <p class="suggestion-text">Hay là muốn ăn cái khác?</p>
+              <input
+                class="suggestion-input"
+                type="text"
+                name="dessertSuggestion"
+                maxlength="120"
+                autocomplete="off"
+                data-custom-label="Mai gợi ý tráng miệng"
+                placeholder="Ví dụ: Tiramisu, Flan, Yogurt..."
+                aria-label="Mai gợi ý món tráng miệng"
+              />
+            </div>
+          </section>
+
+          <label class="selection-card skip-card">
+            <input
+              class="selection-input"
+              type="checkbox"
+              name="dessert"
+              value="Không ăn tráng miệng"
+              data-exclusive="true"
+            />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap" aria-hidden="true">
+                <span class="skip-illustration">
+                  <span class="skip-illustration__emoji">😶‍🌫️</span>
+                  <span class="skip-illustration__mini">skip</span>
+                </span>
+                <span class="selection-check">✓</span>
+              </span>
+              <span class="selection-card__label">Không ăn tráng miệng</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="selection-actions">
+          <button class="button" type="submit">Continue</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a2457" />
+    <title>Activities</title>
+    <link rel="stylesheet" href="css/selection.css" />
+    <script src="js/env.js"></script>
+    <script src="js/selection.js" defer></script>
+  </head>
+  <body class="selection-theme--activities">
+    <main class="selection-page">
+      <header class="selection-header">
+        <div class="page-icon" aria-hidden="true">🎮</div>
+        <h1 id="activityquestion" class="selection-title">Bạn muốn làm gì sau đó?</h1>
+      </header>
+
+      <form
+        class="selection-form"
+        data-storage-key="activities"
+        data-next-page="email.html"
+        data-dev-next-page="lastpage.html"
+        data-required="true"
+        data-required-message="Chọn một hoạt động hoặc nhập hoạt động khác."
+      >
+        <div class="selection-grid">
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Tô tượng" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/totuong.jpg" alt="Tô tượng" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🎨</span> Tô tượng</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Xem phim" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/cinema.jpeg" alt="Xem phim" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🎬</span> Xem phim</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Làm gốm" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/keramika.jpeg" alt="Làm gốm" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🏺</span> Làm gốm</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Đi trung tâm thương mại" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/tttm.jpg" alt="Đi trung tâm thương mại" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🛍️</span> Đi TTTM</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Đi bảo tàng" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/kunsthalle.jpeg" alt="Đi bảo tàng" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">🖼️</span> Đi bảo tàng</span>
+            </span>
+          </label>
+
+          <label class="selection-card">
+            <input class="selection-input" type="checkbox" name="activities" value="Đi cà phê chụp hình" />
+            <span class="selection-card__surface">
+              <span class="selection-card__image-wrap">
+                <img src="activities/cafechuphinh.jpg" alt="Đi cà phê chụp hình" />
+                <span class="selection-check" aria-hidden="true">✓</span>
+              </span>
+              <span class="selection-card__label"><span class="selection-card__emoji">📸</span> Cà phê chụp hình</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="selection-extras">
+          <section class="suggestion-card" aria-labelledby="activity-suggestion-title">
+            <div class="suggestion-art" aria-hidden="true">🤔</div>
+            <div class="suggestion-content">
+              <h2 id="activity-suggestion-title" class="suggestion-title">Mai gợi ý</h2>
+              <p class="suggestion-text">Mai thích đi đâu hơn?</p>
+              <input
+                class="suggestion-input"
+                type="text"
+                name="activitySuggestion"
+                maxlength="120"
+                autocomplete="off"
+                data-custom-label="Mai gợi ý hoạt động"
+                placeholder="Ví dụ: Đi dạo, arcade, đi công viên..."
+                aria-label="Mai gợi ý hoạt động"
+              />
+            </div>
+          </section>
+        </div>
+
+        <div class="selection-actions">
+          <button class="button" type="submit">Continue</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

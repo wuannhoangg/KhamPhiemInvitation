@@ -1,0 +1,90 @@
+body {
+  text-align: center;
+  margin-top: 30px;
+  /* Font Courier giữ nguyên vẻ 'coder', thêm monospace để chắc chắn */
+  font-family: "Courier New", Courier, monospace; 
+  
+  /* MÀU NỀN: Xanh da trời nhạt (Baby Blue/Sky Blue) */
+  background-color: #e3f2fd; 
+  
+  /* Tạo họa tiết chấm bi nhỏ nhìn cho đỡ trống (Optional) */
+  background-image: radial-gradient(#90caf9 1px, transparent 1px);
+  background-size: 20px 20px;
+
+  /* MÀU CHỮ: Xanh biển đậm (Navy) cho tương phản tốt */
+  color: #1565c0; 
+  
+  /* Căn giữa chiều dọc nếu màn hình cao */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Trang trí cho tiêu đề */
+#valentineQuestion {
+  font-size: 45px; /* Giảm xíu cho đỡ vỡ layout mobile */
+  margin-bottom: 20px;
+  font-weight: bold;
+  
+  /* Hiệu ứng bóng chữ cho nổi bật */
+  text-shadow: 2px 2px 0px #bbdefb; 
+}
+
+/* Style ảnh */
+img {
+  max-height: 400px;
+  width: auto;
+  max-width: 90%;
+  padding: 10px;
+  
+  /* Bo góc ảnh và thêm bóng đổ cho ảnh có chiều sâu */
+  border-radius: 15px; 
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
+  background-color: white; /* Viền trắng quanh ảnh gif */
+  margin-top: 20px;
+}
+
+/* Style Nút bấm (Quan trọng nhất) */
+.answerButton {
+  padding: 12px 30px; /* Nút to hơn tí bấm cho sướng */
+  font-size: 20px;
+  cursor: pointer;
+  margin: 15px;
+  font-family: "Courier New", Courier, monospace;
+  font-weight: bold;
+  
+  /* MÀU NÚT: Xanh dương tươi */
+  background-color: #2196f3; 
+  color: #ffffff; /* Chữ trắng */
+  
+  border-radius: 50px; /* Bo tròn kiểu viên thuốc (Pill shape) */
+  border: none; /* Bỏ viền cũ */
+  
+  /* Hiệu ứng bóng đổ 3D */
+  box-shadow: 0 5px 0 #0d47a1; /* Bóng cứng màu xanh đậm dưới đáy */
+  transition: all 0.1s; /* Chuyển động nhanh */
+  position: relative;
+}
+
+/* Hiệu ứng khi di chuột vào nút */
+.answerButton:hover {
+  background-color: #42a5f5; /* Sáng hơn chút */
+  transform: translateY(-2px); /* Bay lên nhẹ */
+  box-shadow: 0 7px 0 #0d47a1; /* Bóng dài ra */
+}
+
+/* Hiệu ứng khi bấm nút (Active) */
+.answerButton:active {
+  transform: translateY(5px); /* Nút lún xuống */
+  box-shadow: 0 0 0 #0d47a1; /* Mất bóng */
+}
+
+/* Style riêng cho nút "Không" (nếu muốn nó khác biệt chút) */
+#noButton {
+  background-color: #ef5350; /* Màu đỏ nhạt cảnh báo */
+  box-shadow: 0 5px 0 #c62828;
+}
+#noButton:hover {
+  background-color: #ef9a9a;
+}
